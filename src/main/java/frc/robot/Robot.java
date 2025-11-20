@@ -6,10 +6,12 @@
 package frc.robot;
 
 import edu.wpi.first.util.sendable.SendableRegistry;
-import edu.wpi.first.wpilibj.Joystick;
+import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.drive.DifferentialDrive;
-import edu.wpi.first.wpilibj.motorcontrol.PWMSparkMax;
+import com.revrobotics.spark.*;
+import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.config.SparkMaxConfig;;
 
 
 
@@ -19,11 +21,11 @@ import edu.wpi.first.wpilibj.motorcontrol.PWMSparkMax;
  */
 public class Robot extends TimedRobot
 {
-    private final PWMSparkMax leftMotor = new PWMSparkMax(0);
-    private final PWMSparkMax rightMotor = new PWMSparkMax(1);
+    private final SparkMax leftMotor = new SparkMax(1, MotorType.kBrushless);
+    private final SparkMax rightMotor = new SparkMax(2, MotorType.kBrushless);
     private final DifferentialDrive robotDrive =
             new DifferentialDrive(leftMotor::set, rightMotor::set);
-    private final Joystick stick = new Joystick(0);
+    private final XboxController controller = new XboxController(0);
     
     
     /** Called once at the beginning of the robot program. */
@@ -32,10 +34,12 @@ public class Robot extends TimedRobot
         SendableRegistry.addChild(robotDrive, leftMotor);
         SendableRegistry.addChild(robotDrive, rightMotor);
         
+        SparkMaxConfig invertSparkConfig = new SparkMaxConfig();
+        invertSparkConfig.inverted(true);
         // We need to invert one side of the drivetrain so that positive voltages
         // result in both sides moving forward. Depending on how your robot's
         // gearbox is constructed, you might have to invert the left side instead.
-        rightMotor.setInverted(true);
+        rightMotor.configure(invertSparkConfig, null, null);
     }
     
     
@@ -45,6 +49,7 @@ public class Robot extends TimedRobot
         // Drive with arcade drive.
         // That means that the Y axis drives forward
         // and backward, and the X turns left and right.
-        robotDrive.arcadeDrive(-stick.getY(), -stick.getX());
+        System.out.println("==========I am moving!==========");
+        robotDrive.arcadeDrive(controller.getLeftY(), controller.getRightX());
     }
 }
